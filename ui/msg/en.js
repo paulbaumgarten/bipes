@@ -45,6 +45,15 @@ var MSG = {
   notConnected: "No connection to send data.",
   serialFroozen: "Serial connection is unresponsive.",
   notAvailableFlag: "$1 is not available on your browser.\r\nPlease make sure the $1 flag is enabled.",
+  validationSummary: "Program has %1 issue(s). Fix highlighted blocks before running.",
+  validationMissingCondition: "Missing condition. Add a True/False condition to this block.",
+  validationNeoWrite: "NeoPixel is set but never written. Add a 'Write NeoPixel' block.",
+  validationNeoInit: "NeoPixel is used but not initialized. Add an 'Init NeoPixel' block.",
+  validationEmptyProgram: "Program has no runnable code. Add blocks to execute.",
+  runStateIdle: "Stopped",
+  runStateConnecting: "Waiting for board",
+  runStateRunning: "Running",
+  runStateError: "Fix blocks",
 
 //Blocks
   block_delay: "delay",

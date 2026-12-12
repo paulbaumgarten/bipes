@@ -851,6 +851,69 @@ button.icon.medium:before  {
   box-shadow: -1px 0 3px  #327ae7;
 }
 
+.run-status {
+  display: inline-flex;
+  align-items: center;
+  margin-left: .4rem;
+  padding: .1rem .5rem;
+  border-radius: .9rem;
+  font-size: .72rem;
+  font-weight: 700;
+  border: 1px solid #9ca3af;
+  color: #374151;
+  background: #f3f4f6;
+  white-space: nowrap;
+}
+
+.run-status::before {
+  content: '';
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  margin-right: .35rem;
+  background: #9ca3af;
+}
+
+.run-status.idle {
+  color: #374151;
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.run-status.idle::before {
+  background: #9ca3af;
+}
+
+.run-status.connecting {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.run-status.connecting::before {
+  background: #f59e0b;
+}
+
+.run-status.running {
+  color: #065f46;
+  background: #d1fae5;
+  border-color: #10b981;
+}
+
+.run-status.running::before {
+  background: #10b981;
+}
+
+.run-status.error {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+
+.run-status.error::before {
+  background: #ef4444;
+}
+
 /* Privacy link */
 .privacyLink {
   font-family: Roboto, Arial, Helvetica, sans-serif;

@@ -148,6 +148,104 @@ class Tool {
     }
   }
 
+  /**
+   * Clear run validation warnings from all workspace blocks.
+   */
+  static clearRunValidationWarnings () {
+    if (!Code.workspace) return;
+    Code.workspace.getAllBlocks(false).forEach((block) => {
+      if (block && block.setWarningText)
+        block.setWarningText(null, 'runValidation');
+    });
+  }
+
+  /**
+   * Validate Blockly workspace before sending code to device.
+   * Returns object containing validity and issue lists.
+   */
+  static validateWorkspaceForRun () {
+    this.clearRunValidationWarnings();
+    if (!Code.workspace)
+      return {valid: false, errors:[{message:'No workspace loaded.'}], warnings:[]};
+
+    const blocks = Code.workspace.getAllBlocks(false);
+    const errors = [];
+    const warnings = [];
+
+    const addIssue = (list, block, message) => {
+      list.push({block, message});
+    };
+
+    // 1) Missing conditions in control blocks.
+    blocks.forEach((block) => {
+      if (block.type === 'controls_whileUntil') {
+        let cond = block.getInput('BOOL');
+        if (cond && (!cond.connection || !cond.connection.targetBlock()))
+          addIssue(errors, block, (MSG && MSG['validationMissingCondition']) || 'Missing loop condition. Add a True/False condition to this block.');
+      }
+
+      if (block.type === 'controls_if' || block.type === 'controls_ifelse') {
+        let i = 0;
+        let foundMissing = false;
+        while (block.getInput(`IF${i}`)) {
+          let cond = block.getInput(`IF${i}`);
+          if (cond && (!cond.connection || !cond.connection.targetBlock())) {
+            foundMissing = true;
+            break;
+          }
+          i++;
+        }
+        if (foundMissing)
+          addIssue(errors, block, (MSG && MSG['validationMissingCondition']) || 'Missing condition. Add a True/False condition to this block.');
+      }
+    });
+
+    // 2) NeoPixel checks commonly required by students.
+    const neoUseTypes = ['neopixel_control', 'neopixel_fill', 'neopixel_xy'];
+    const neoInitTypes = ['neopixel_init', 'neopixel_s3_onboard'];
+    const neoWriteTypes = ['neopixel_write', 'neopixel_8x8']; // neopixel_8x8 includes write
+
+    const neoUseBlocks = blocks.filter((b) => neoUseTypes.includes(b.type));
+    const neoInitBlocks = blocks.filter((b) => neoInitTypes.includes(b.type));
+    const neoWriteBlocks = blocks.filter((b) => neoWriteTypes.includes(b.type));
+    const neoAnyBlocks = blocks.filter((b) => neoUseTypes.concat(neoWriteTypes).includes(b.type));
+
+    if (neoUseBlocks.length > 0 && neoWriteBlocks.length === 0)
+      addIssue(errors, neoUseBlocks[0], (MSG && MSG['validationNeoWrite']) || 'NeoPixel values are set but never written. Add a "Write NeoPixel" block.');
+
+    if (neoAnyBlocks.length > 0 && neoInitBlocks.length === 0)
+      addIssue(errors, neoAnyBlocks[0], (MSG && MSG['validationNeoInit']) || 'NeoPixel is used but not initialized. Add an "Init NeoPixel" block.');
+
+    // 3) Empty/non-runnable program check.
+    let generatedCode = Code.generateCode();
+    if (!generatedCode || generatedCode.trim() === '')
+      addIssue(errors, null, (MSG && MSG['validationEmptyProgram']) || 'Program has no runnable code. Add blocks to execute.');
+
+    // Surface issues on blocks.
+    errors.forEach((issue) => {
+      if (issue.block && issue.block.setWarningText)
+        issue.block.setWarningText(issue.message, 'runValidation');
+    });
+    warnings.forEach((issue) => {
+      if (issue.block && issue.block.setWarningText)
+        issue.block.setWarningText(issue.message, 'runValidation');
+    });
+
+    // Focus the first problematic block for faster debugging.
+    const firstBlockIssue = errors.find((e) => !!e.block);
+    if (firstBlockIssue && firstBlockIssue.block && Code.workspace.centerOnBlock) {
+      Code.workspace.centerOnBlock(firstBlockIssue.block.id);
+      if (firstBlockIssue.block.select)
+        firstBlockIssue.block.select();
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors,
+      warnings
+    };
+  }
+
   /**Send ``\x03\x03`` to stop running a program, see a `ASCII table
   * <https://www.ascii-code.com/>`_ to know more.*/
   static stopPython () {

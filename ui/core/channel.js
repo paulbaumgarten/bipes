@@ -305,6 +305,7 @@ class websocket {
             UI ['workspace'].runButton.status = true;
             UI ['workspace'].runButton.dom.className = 'icon';
             UI ['workspace'].toolbarButton.className = 'icon medium';
+            UI ['workspace'].setRunStatus('idle');
             if (this.completeBufferCallback.length > 0) {
               try {
                 this.completeBufferCallback [0] ();
@@ -400,6 +401,7 @@ class webserial {
                   UI ['workspace'].runButton.status = true;
                   UI ['workspace'].runButton.dom.className = 'icon';
                   UI ['workspace'].toolbarButton.className = 'icon medium';
+                  UI ['workspace'].setRunStatus('idle');
                   if (Channel ['webserial'].completeBufferCallback.length > 0) {
                     try {
                       Channel ['webserial'].completeBufferCallback [0] ();
@@ -702,6 +704,7 @@ class webbluetooth {
       UI ['workspace'].runButton.status = true;
       UI ['workspace'].runButton.dom.className = 'icon';
       UI ['workspace'].toolbarButton.className = 'icon medium';
+      UI ['workspace'].setRunStatus('idle');
       if (this.completeBufferCallback.length > 0) {
         try {
           this.completeBufferCallback [0] ();
